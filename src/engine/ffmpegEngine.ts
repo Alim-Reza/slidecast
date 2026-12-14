@@ -74,11 +74,9 @@ class MainThreadFrameServer {
   }
 }
 
-/** Directory holding ffmpeg/worker.js + core files; override with VITE_FFMPEG_BASE when embedding under a sub-path. */
+/** Directory holding ffmpeg/worker.js + core files (built with Vite's base path). */
 function ffmpegBaseUrl(): string {
-  const env = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_FFMPEG_BASE;
-  if (env) return env.endsWith('/') ? env : `${env}/`;
-  return new URL('', document.baseURI).href;
+  return new URL(import.meta.env.BASE_URL, document.baseURI).href;
 }
 
 export class FfmpegExportEngine implements ExportEngine {
