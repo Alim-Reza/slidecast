@@ -74,6 +74,13 @@ class MainThreadFrameServer {
   }
 }
 
+/** Directory holding ffmpeg/worker.js + core files; override with VITE_FFMPEG_BASE when embedding under a sub-path. */
+function ffmpegBaseUrl(): string {
+  const env = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_FFMPEG_BASE;
+  if (env) return env.endsWith('/') ? env : `${env}/`;
+  return new URL('', document.baseURI).href;
+}
+
 export class FfmpegExportEngine implements ExportEngine {
   readonly id = 'ffmpeg-wasm';
   readonly label = 'FFmpeg.wasm — H.264 / AAC';
@@ -129,7 +136,7 @@ export class FfmpegExportEngine implements ExportEngine {
       };
       worker.onerror = (ev) => finish(() => reject(new Error(ev.message || 'Export worker crashed (out of memory?)')));
 
-      const run: WorkerRequest = { type: 'run', request: req, baseUrl: new URL('', document.baseURI).href };
+      const run: WorkerRequest = { type: 'run', request: req, baseUrl: ffmpegBaseUrl() };
       worker.postMessage(run);
     });
   }
